@@ -1,0 +1,336 @@
+import React, { useState } from 'react';
+import { ChevronRight, Calendar, X, Book } from 'lucide-react';
+
+const coloniesData = {
+  virginia: {
+    name: "Virginia",
+    founded: 1607,
+    foundedBy: "Virginia Company of London",
+    region: "Southern",
+    color: "#B22222",
+    economy: "Tobacco, agriculture",
+    order: 10,
+    ratified: "June 25, 1788",
+    religion: "Church of England",
+    religionDetails: "The Church of England supported the power of the upper class, who often went on to hold political office. Non-members of the Church of England were taxed to support the church. Roman Catholics had no standing whatsoever in the colony.",
+    story: "First permanent English settlement at Jamestown in 1607. Named after Elizabeth I, the 'Virgin Queen'. Developed the House of Burgesses in 1619, the first representative assembly in America. Became a major tobacco-producing colony."
+  },
+  massachusetts: {
+    name: "Massachusetts",
+    founded: 1620,
+    foundedBy: "Pilgrims and Puritans",
+    region: "New England",
+    color: "#8B0000",
+    economy: "Fishing, shipbuilding, trade",
+    order: 6,
+    ratified: "February 6, 1788",
+    religion: "Puritan",
+    religionDetails: "Puritans dominated all aspects of life in the New England colonies they settled. Church elders had almost unlimited authority within the community and could exercise punishment as desired. Political office could only be held by church members, so there was little separation of church and state.",
+    story: "Plymouth Colony founded by Pilgrims in 1620 seeking religious freedom. Massachusetts Bay Colony established in 1630 by Puritans. Became center of American Revolution with Boston Tea Party and Battles of Lexington and Concord."
+  },
+  newhampshire: {
+    name: "New Hampshire",
+    founded: 1623,
+    foundedBy: "John Mason and others",
+    region: "New England",
+    color: "#9370DB",
+    economy: "Fishing, lumber, shipbuilding",
+    order: 9,
+    ratified: "June 21, 1788",
+    religion: "Separatist",
+    religionDetails: "The largest group of colonists settling in New Hampshire were the Separatists, though members of many different Protestant groups were welcomed. Voting restrictions were based on those who did not support the established church in their town and those who did not own land.",
+    story: "Originally part of Massachusetts, became separate colony. Named after Hampshire County in England. First colony to declare independence from Britain in January 1776. The ninth state to ratify the Constitution, making it official."
+  },
+  rhodeisland: {
+    name: "Rhode Island",
+    founded: 1636,
+    foundedBy: "Roger Williams",
+    region: "New England",
+    color: "#FFB6C1",
+    economy: "Maritime trade, slave trade",
+    order: 13,
+    ratified: "May 29, 1790",
+    religion: "Separatist/Baptist",
+    religionDetails: "Banished from the Puritan congregation in Massachusetts, minister Roger Williams established Rhode Island in 1636. The new colony welcomed all Christian denominations and was set up so that the church and the state stayed separate.",
+    story: "Founded by Roger Williams after being banished from Massachusetts. Established principle of separation of church and state. Became haven for religious minorities including Baptists, Quakers, and Jews."
+  },
+  connecticut: {
+    name: "Connecticut",
+    founded: 1636,
+    foundedBy: "Thomas Hooker",
+    region: "New England",
+    color: "#2E8B57",
+    economy: "Agriculture, trade, manufacturing",
+    order: 5,
+    ratified: "January 9, 1788",
+    religion: "Congregationalist",
+    religionDetails: "With the establishment of the Connecticut colony, Rev. Thomas Hooker hoped to reject the theocracy that was in place in Massachusetts. Church membership was not a requirement to hold political office, so the colonial assembly enjoyed more diversity. However, the governor needed to be a member of the church.",
+    story: "Founded by Puritans seeking more political freedom. The Fundamental Orders of 1639 established one of the first written constitutions. Known as the 'Constitution State'."
+  },
+  newyork: {
+    name: "New York",
+    founded: 1664,
+    foundedBy: "Duke of York (English)",
+    region: "Middle",
+    color: "#FF8C00",
+    economy: "Trade, fur, agriculture",
+    order: 11,
+    ratified: "July 26, 1788",
+    religion: "Dutch Reformed",
+    religionDetails: "The Dutch Reformed Church was an integral part of the colonial government. Although formal organization of other religious groups was discouraged, Jewish refugees from Brazil who arrived in New York in 1654 established the first Jewish congregation in the 13 Colonies.",
+    story: "Originally New Amsterdam under Dutch control. Seized by English in 1664 and renamed New York after Duke of York. Became major commercial hub and first U.S. capital (1789-1790)."
+  },
+  newjersey: {
+    name: "New Jersey",
+    founded: 1664,
+    foundedBy: "Lord Berkeley and Sir George Carteret",
+    region: "Middle",
+    color: "#FFD700",
+    economy: "Agriculture, ironworks",
+    order: 3,
+    ratified: "December 18, 1787",
+    religion: "Quaker, Roman Catholic, Lutheran",
+    religionDetails: "New Jersey was one of the most religiously tolerant of all of England's North American colonies—though Roman Catholics were not fully accepted until 1738, when it became a royal colony.",
+    story: "Part of New Netherland, seized by English and named after English Channel Island of Jersey. Known as the 'breadbasket colony' for grain production. Site of over 100 Revolutionary War battles."
+  },
+  pennsylvania: {
+    name: "Pennsylvania",
+    founded: 1681,
+    foundedBy: "William Penn",
+    region: "Middle",
+    color: "#4169E1",
+    economy: "Agriculture, trade, ironworks",
+    order: 2,
+    ratified: "December 12, 1787",
+    religion: "Quaker",
+    religionDetails: "Pennsylvania was established on the beliefs of the Society of Friends, also known as Quakers. The colony's government was founded on the principle that all unpropertied Christian men had the right to vote and to hold office. Quakerism emphasized a simple way of life and discouraged displays of wealth.",
+    story: "Founded by Quaker William Penn as 'Holy Experiment' promoting religious freedom and fair treatment of Native Americans. Philadelphia became largest city in colonies and birthplace of American independence."
+  },
+  delaware: {
+    name: "Delaware",
+    founded: 1638,
+    foundedBy: "Swedish settlers",
+    region: "Middle",
+    color: "#8B4513",
+    economy: "Agriculture, milling",
+    order: 1,
+    ratified: "December 7, 1787",
+    religion: "Lutheran",
+    religionDetails: "Swedes settling in the Delaware colony brought the Lutheran religion with them. Over time, other religious denominations were also welcomed, though Roman Catholics were prohibited from holding the same rights as others.",
+    story: "First settled by Swedes (New Sweden), then controlled by Dutch, and finally English. Named after Lord De La Warr. First state to ratify the U.S. Constitution, earning nickname 'The First State'."
+  },
+  maryland: {
+    name: "Maryland",
+    founded: 1632,
+    foundedBy: "Lord Baltimore (Cecilius Calvert)",
+    region: "Southern",
+    color: "#FF4500",
+    economy: "Tobacco, grain",
+    order: 7,
+    ratified: "April 28, 1788",
+    religion: "Roman Catholic",
+    religionDetails: "The colony was established as a place where Roman Catholics could worship freely, though other groups were also welcomed. By 1649, the largely Catholic assembly passed a law that recognized religious toleration.",
+    story: "Founded as a haven for English Catholics fleeing persecution. Named after Queen Henrietta Maria. Enacted the Toleration Act of 1649, promoting religious freedom."
+  },
+  northcarolina: {
+    name: "North Carolina",
+    founded: 1653,
+    foundedBy: "Virginia colonists",
+    region: "Southern",
+    color: "#6495ED",
+    economy: "Tobacco, rice, naval stores",
+    order: 12,
+    ratified: "November 21, 1789",
+    religion: "Church of England",
+    religionDetails: "The Church of England was the recognized state religion in North Carolina. Because of this, colonies paid taxes to support the church. All religious groups paid taxes to support the church. Roman Catholics were excluded from political office and were not afforded the same kind of religious freedom as other Christian groups.",
+    story: "Initially part of Carolina colony, split from South Carolina in 1712. Named after King Charles I. Developed tobacco and rice plantations. Produced naval stores for shipbuilding."
+  },
+  southcarolina: {
+    name: "South Carolina",
+    founded: 1663,
+    foundedBy: "Eight English noblemen",
+    region: "Southern",
+    color: "#4682B4",
+    economy: "Rice, indigo, cotton",
+    order: 8,
+    ratified: "May 23, 1788",
+    religion: "Church of England",
+    religionDetails: "South Carolina colonists largely declared themselves members of the Church of England. Anglicans were favored for political office, while Roman Catholics were disenfranchised.",
+    story: "Granted to eight Lords Proprietors by King Charles II. Charleston became a major colonial port city. Became wealthiest colony due to rice and indigo cultivation."
+  },
+  georgia: {
+    name: "Georgia",
+    founded: 1732,
+    foundedBy: "James Oglethorpe",
+    region: "Southern",
+    color: "#DC143C",
+    economy: "Rice, indigo, later cotton",
+    order: 4,
+    ratified: "January 2, 1788",
+    religion: "Church of England",
+    religionDetails: "As part of the original Carolina colony, the Church of England was the established church in Georgia. However, the colony did extend religious freedom to other Protestant groups and did not ask for taxation in support of the Church of England. As in the Carolina colonies, Roman Catholics were not accepted.",
+    story: "Last of 13 colonies founded. Established as buffer between South Carolina and Spanish Florida, and as haven for debtors. Initially banned slavery. Oglethorpe negotiated peacefully with Creek and Cherokee nations."
+  }
+};
+
+const allStatesData = {
+  ...coloniesData,
+  vermont: { name: "Vermont", founded: 1791, color: "#228B22", order: 14, info: "14th state, first admitted after the original 13" },
+  kentucky: { name: "Kentucky", founded: 1792, color: "#4169E1", order: 15, info: "15th state, first state west of Appalachian Mountains" },
+  tennessee: { name: "Tennessee", founded: 1796, color: "#FF6347", order: 16, info: "16th state, known as 'Volunteer State'" },
+  ohio: { name: "Ohio", founded: 1803, color: "#DC143C", order: 17, info: "17th state, first state from Northwest Territory" },
+  louisiana: { name: "Louisiana", founded: 1812, color: "#4B0082", order: 18, info: "18th state, from Louisiana Purchase territory" },
+  indiana: { name: "Indiana", founded: 1816, color: "#FFD700", order: 19, info: "19th state, 'Hoosier State'" },
+  mississippi: { name: "Mississippi", founded: 1817, color: "#8B4513", order: 20, info: "20th state, named after Mississippi River" },
+  illinois: { name: "Illinois", founded: 1818, color: "#FF4500", order: 21, info: "21st state, 'Land of Lincoln'" },
+  alabama: { name: "Alabama", founded: 1819, color: "#DC143C", order: 22, info: "22nd state, 'Heart of Dixie'" },
+  maine: { name: "Maine", founded: 1820, color: "#4682B4", order: 23, info: "23rd state, separated from Massachusetts" },
+  missouri: { name: "Missouri", founded: 1821, color: "#B22222", order: 24, info: "24th state, from Missouri Compromise" },
+  arkansas: { name: "Arkansas", founded: 1836, color: "#8B0000", order: 25, info: "25th state, 'Natural State'" },
+  michigan: { name: "Michigan", founded: 1837, color: "#4169E1", order: 26, info: "26th state, surrounded by Great Lakes" },
+  florida: { name: "Florida", founded: 1845, color: "#FF8C00", order: 27, info: "27th state, purchased from Spain 1819" },
+  texas: { name: "Texas", founded: 1845, color: "#B22222", order: 28, info: "28th state, independent republic 1836-1845" },
+  iowa: { name: "Iowa", founded: 1846, color: "#FFD700", order: 29, info: "29th state, 'Hawkeye State'" },
+  wisconsin: { name: "Wisconsin", founded: 1848, color: "#DC143C", order: 30, info: "30th state, 'America's Dairyland'" },
+  california: { name: "California", founded: 1850, color: "#FFD700", order: 31, info: "31st state, Gold Rush brought statehood" },
+  minnesota: { name: "Minnesota", founded: 1858, color: "#4682B4", order: 32, info: "32nd state, 'Land of 10,000 Lakes'" },
+  oregon: { name: "Oregon", founded: 1859, color: "#2E8B57", order: 33, info: "33rd state, end of Oregon Trail" },
+  kansas: { name: "Kansas", founded: 1861, color: "#FFB6C1", order: 34, info: "34th state, center of Bleeding Kansas conflict" },
+  westvirginia: { name: "West Virginia", founded: 1863, color: "#4169E1", order: 35, info: "35th state, split from Virginia during Civil War" },
+  nevada: { name: "Nevada", founded: 1864, color: "#C0C0C0", order: 36, info: "36th state, 'Silver State'" },
+  nebraska: { name: "Nebraska", founded: 1867, color: "#FFD700", order: 37, info: "37th state, 'Cornhusker State'" },
+  colorado: { name: "Colorado", founded: 1876, color: "#4682B4", order: 38, info: "38th state, centennial state (100 years after 1776)" },
+  northdakota: { name: "North Dakota", founded: 1889, color: "#8B4513", order: 39, info: "39th state, admitted same day as South Dakota" },
+  southdakota: { name: "South Dakota", founded: 1889, color: "#FFD700", order: 40, info: "40th state, home of Mount Rushmore" },
+  montana: { name: "Montana", founded: 1889, color: "#4682B4", order: 41, info: "41st state, 'Big Sky Country'" },
+  washington: { name: "Washington", founded: 1889, color: "#2E8B57", order: 42, info: "42nd state, named after George Washington" },
+  idaho: { name: "Idaho", founded: 1890, color: "#9370DB", order: 43, info: "43rd state, famous for potatoes" },
+  wyoming: { name: "Wyoming", founded: 1890, color: "#8B4513", order: 44, info: "44th state, first state with women's suffrage" },
+  utah: { name: "Utah", founded: 1896, color: "#DC143C", order: 45, info: "45th state, settled by Mormon pioneers" },
+  oklahoma: { name: "Oklahoma", founded: 1907, color: "#FF4500", order: 46, info: "46th state, former Indian Territory" },
+  newmexico: { name: "New Mexico", founded: 1912, color: "#FFD700", order: 47, info: "47th state, rich in Native American and Spanish heritage" },
+  arizona: { name: "Arizona", founded: 1912, color: "#DC143C", order: 48, info: "48th state, last of continental states" },
+  alaska: { name: "Alaska", founded: 1959, color: "#4169E1", order: 49, info: "49th state, purchased from Russia 1867, largest state" },
+  hawaii: { name: "Hawaii", founded: 1959, color: "#FF69B4", order: 50, info: "50th state, only island state, annexed 1898" }
+};
+
+export default function App() {
+  const [currentPage, setCurrentPage] = useState('home');
+  const [selectedColony, setSelectedColony] = useState(null);
+  const [hoveredColony, setHoveredColony] = useState(null);
+  const [showAllStates, setShowAllStates] = useState(false);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  const HomePage = () => (
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-white to-slate-200 flex flex-col items-center justify-center p-8">
+      <div className="text-center mb-16">
+        <h1 className="text-8xl md:text-9xl font-bold mb-8 text-slate-800" style={{ fontFamily: 'Georgia, serif', letterSpacing: '0.02em' }}>
+          UNITED STATES
+        </h1>
+        <h2 className="text-6xl md:text-7xl font-bold text-blue-900 mb-6" style={{ fontFamily: 'Georgia, serif' }}>
+          HISTORY
+        </h2>
+        <p className="text-2xl text-slate-700 max-w-3xl mx-auto mb-12" style={{ fontFamily: 'Georgia, serif' }}>
+          Discover the story of America's foundation from the original thirteen colonies to fifty united states
+        </p>
+      </div>
+
+      <button
+        onClick={() => {
+          setCurrentPage('explorer');
+          setShowAllStates(false);
+        }}
+        className="group px-16 py-8 bg-gradient-to-r from-blue-700 to-blue-900 text-white text-4xl font-bold rounded-xl shadow-2xl hover:from-blue-600 hover:to-blue-800 transform hover:scale-105 transition-all duration-300"
+        style={{ fontFamily: 'Georgia, serif' }}
+      >
+        <span className="flex items-center gap-4">
+          EXPLORE
+          <ChevronRight size={48} className="group-hover:translate-x-3 transition-transform" />
+        </span>
+      </button>
+    </div>
+  );
+
+  const ExplorerPage = () => {
+    const dataToUse = showAllStates ? allStatesData : coloniesData;
+    
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-100 via-white to-slate-200 p-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-center mb-8">
+            <button
+              onClick={() => setCurrentPage('home')}
+              className="px-6 py-3 bg-slate-700 text-white font-bold rounded-lg shadow-lg hover:bg-slate-600 transition-colors"
+              style={{ fontFamily: 'Georgia, serif' }}
+            >
+              ← Home
+            </button>
+
+            <div className="bg-white rounded-lg shadow-lg border-2 border-slate-700 overflow-hidden">
+              <button
+                onClick={() => setShowAllStates(false)}
+                className={`px-8 py-4 text-xl font-bold transition-colors ${!showAllStates ? 'bg-red-700 text-white' : 'bg-transparent text-slate-700 hover:bg-slate-200'}`}
+                style={{ fontFamily: 'Georgia, serif' }}
+              >
+                13 Colonies
+              </button>
+              <button
+                onClick={() => setShowAllStates(true)}
+                className={`px-8 py-4 text-xl font-bold transition-colors ${showAllStates ? 'bg-blue-700 text-white' : 'bg-transparent text-slate-700 hover:bg-slate-200'}`}
+                style={{ fontFamily: 'Georgia, serif' }}
+              >
+                50 States
+              </button>
+            </div>
+          </div>
+
+          <h1 className="text-5xl font-bold text-center mb-12 text-slate-800" style={{ fontFamily: 'Georgia, serif' }}>
+            {showAllStates ? 'All 50 United States' : 'The Original Thirteen Colonies'}
+          </h1>
+
+          <div className="bg-white rounded-lg shadow-2xl border-4 border-slate-700 p-8 relative">
+            <svg 
+              viewBox="0 0 960 600" 
+              className="w-full h-full"
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setMousePos({
+                  x: e.clientX - rect.left,
+                  y: e.clientY - rect.top
+                });
+              }}
+            >
+              <defs>
+                <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#f8fafc" />
+                  <stop offset="100%" stopColor="#e2e8f0" />
+                </linearGradient>
+              </defs>
+              
+              <rect width="960" height="600" fill="url(#bg)" />
+
+              {/* 13 Colonies - East Coast */}
+              <path id="maine" d="M760,30 L790,25 L795,55 L785,65 L760,60 Z" fill={hoveredColony === 'maine' ? (dataToUse.maine?.color || '#4682B4') : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('maine')} onMouseLeave={() => setHoveredColony(null)} style={{ display: showAllStates ? 'block' : 'none' }} />
+              <path id="newhampshire" d="M720,60 L750,55 L755,85 L750,95 L735,98 L720,90 Z" fill={hoveredColony === 'newhampshire' ? dataToUse.newhampshire?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('newhampshire')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="massachusetts" d="M720,90 L735,98 L755,100 L780,105 L795,110 L785,125 L760,130 L720,125 Z" fill={hoveredColony === 'massachusetts' ? dataToUse.massachusetts?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('massachusetts')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="rhodeisland" d="M785,110 L795,110 L795,125 L785,125 Z" fill={hoveredColony === 'rhodeisland' ? dataToUse.rhodeisland?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('rhodeisland')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="connecticut" d="M720,125 L760,130 L785,125 L780,155 L755,160 L720,155 Z" fill={hoveredColony === 'connecticut' ? dataToUse.connecticut?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('connecticut')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="newyork" d="M650,80 L720,70 L720,155 L690,158 L680,150 L665,145 L650,135 Z" fill={hoveredColony === 'newyork' ? dataToUse.newyork?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('newyork')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="pennsylvania" d="M650,135 L665,145 L680,150 L720,155 L715,200 L650,205 Z" fill={hoveredColony === 'pennsylvania' ? dataToUse.pennsylvania?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('pennsylvania')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="newjersey" d="M720,155 L755,160 L750,195 L740,200 L715,200 Z" fill={hoveredColony === 'newjersey' ? dataToUse.newjersey?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('newjersey')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="delaware" d="M715,200 L740,200 L738,220 L715,220 Z" fill={hoveredColony === 'delaware' ? dataToUse.delaware?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('delaware')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="maryland" d="M650,205 L715,200 L715,220 L708,235 L650,240 Z" fill={hoveredColony === 'maryland' ? dataToUse.maryland?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('maryland')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="virginia" d="M580,220 L650,215 L650,240 L708,235 L700,280 L690,295 L580,285 Z" fill={hoveredColony === 'virginia' ? dataToUse.virginia?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('virginia')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="northcarolina" d="M580,285 L690,295 L685,350 L670,365 L575,355 Z" fill={hoveredColony === 'northcarolina' ? dataToUse.northcarolina?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('northcarolina')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="southcarolina" d="M575,355 L670,365 L665,405 L655,420 L570,410 Z" fill={hoveredColony === 'southcarolina' ? dataToUse.southcarolina?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('southcarolina')} onMouseLeave={() => setHoveredColony(null)} />
+              <path id="georgia" d="M570,410 L655,420 L650,480 L635,510 L565,500 Z" fill={hoveredColony === 'georgia' ? dataToUse.georgia?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('georgia')} onMouseLeave={() => setHoveredColony(null)} />
+
+              {/* Additional states for 50 states view */}
+              {showAllStates && (
+                <>
+                  <path id="vermont" d="M685,85 L710,80 L715,115 L700,120 L685,115 Z" fill={hoveredColony === 'vermont' ? dataToUse.vermont?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('vermont')} onMouseLeave={() => setHoveredColony(null)} />
+                  <path id="westvirginia" d="M610,235 L650,230 L645,270 L620,275 L610,260 Z" fill={hoveredColony === 'westvirginia' ? dataToUse.westvirginia?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('westvirginia')} onMouseLeave={() => setHoveredColony(null)} />
+                  <path id="ohio" d="M570,160 L620,155 L620,215 L575,220 Z" fill={hoveredColony === 'ohio' ? dataToUse.ohio?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('ohio')} onMouseLeave={() => setHoveredColony(null)} />
+                  <path id="indiana" d="M540,165 L575,160 L575,225 L545,230 Z" fill={hoveredColony === 'indiana' ? dataToUse.indiana?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('indiana')} onMouseLeave={() => setHoveredColony(null)} />
+                  <path id="michigan" d="M540,100 L590,95 L590,155 L545,160 Z" fill={hoveredColony === 'michigan' ? dataToUse.michigan?.color : '#d1d5db'} stroke="#1e293b" strokeWidth="1" className="cursor-pointer transition-all" onMouseEnter={() => setHoveredColony('michigan')} onMouseLeave={() => setHoveredColony(null)} />
+                  <path id="illinois" d="M495,175 L540,170 L540
